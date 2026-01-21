@@ -246,6 +246,57 @@
     color: var(--muted);
     margin-bottom: 1.5rem;
   }
+
+  .section-bonus h2 {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+  
+  .bonus-title {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+    color: var(--primary);
+  }
+  
+  .bonus-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  
+  .bonus-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    box-shadow: var(--shadow-soft);
+  }
+  
+  .bonus-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .bonus-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  
+  /* Responsivo */
+  @media (max-width: 900px) {
+    .bonus-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  
+  @media (max-width: 600px) {
+    .bonus-grid {
+      grid-template-columns: 1fr;
+    }
+  }  
   
   .price-value {
     display: flex;
