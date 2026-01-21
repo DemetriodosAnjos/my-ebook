@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Como Gerar Receita em até 7 Dias</title>
-  <link rel="stylesheet" href="./styles.css" />
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Como Gerar Receita em até 7 Dias</title>
+    <meta name="description" content="Guia prático em 7 dias para transformar suas habilidades em dinheiro, com planos acessíveis e materiais completos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  
 <body>
   <header class="hero">
     <div class="container hero-content">
@@ -526,6 +531,51 @@
     </div>
   </footer>
 
+  <div class="modal-backdrop" id="lead-modal">
+    <div class="modal">
+      <button class="modal-close" id="modal-close">&times;</button>
+      <h3>Quase lá! Só mais um passo</h3>
+      <p>Preencha seus dados para liberar o acesso ao plano escolhido.</p>
+  
+      <form id="lead-form">
+        <input type="hidden" id="selected-plan" />
+  
+        <label>
+          Nome
+          <input type="text" id="lead-name" placeholder="Seu nome completo" required />
+        </label>
+  
+        <label>
+          E-mail
+          <input type="email" id="lead-email" placeholder="seuemail@exemplo.com" required />
+        </label>
+  
+        <label>
+          Telefone (opcional)
+          <input type="tel" id="lead-phone" placeholder="(00) 00000-0000" />
+        </label>
+        
+        <div class="container-button">
+          <button type="submit" class="btn-primary btn-large" id="lead-submit">
+            Continuar para o pagamento
+          </button>
+          
+          <p id="lead-error" class="lead-error"></p>
+          
+        </div>
+        
+      </form>
+    </div>
+  </div>
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p>Carregando...</p>
+    </div>
+  </div>
+  
+
   <script src="./script.js"></script>
+  
 </body>
 </html>

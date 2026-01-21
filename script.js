@@ -2,38 +2,123 @@
 // Utilidades
 // =========================
 
-// Abre link em nova aba
-const openLink = (url) => window.open(url, "_blank");
-
-// Adiciona evento de clique se o elemento existir
+const $ = (id) => document.getElementById(id);
 const onClick = (el, fn) => el && el.addEventListener("click", fn);
 
-
-// =========================
-// Ano automático no rodapé
-// =========================
-const yearSpan = document.getElementById("year");
+// Ano automático
+const yearSpan = $("year");
 if (yearSpan) yearSpan.textContent = new Date().getFullYear();
 
 
 // =========================
 // Links de checkout
 // =========================
-const CHECKOUT_URL = "https://seu-link-de-checkout-ou-pagamento.com";
-const CHECKOUT_BASIC = "https://seu-link-do-pdf.com";
-const CHECKOUT_PREMIUM = "https://seu-link-da-mentoria.com";
+
+const PLAN_URLS = {
+  basic: "https://checkout-meuebook.vercel.app/api/checkout/basic",
+  intermediate: "https://checkout-meuebook.vercel.app/api/checkout/intermediate",
+  supreme: "https://checkout-meuebook.vercel.app/api/checkout/supreme",
+};
 
 
 // =========================
-// Botões de compra
+// Scroll suave para os planos
 // =========================
-onClick(document.getElementById("cta-button"), () => openLink(CHECKOUT_URL));
-onClick(document.getElementById("cta-button-bottom"), () => openLink(CHECKOUT_URL));
-onClick(document.getElementById("buy-basic"), () => openLink(CHECKOUT_BASIC));
-onClick(document.getElementById("buy-premium"), () => openLink(CHECKOUT_PREMIUM));
+
+function scrollToPlans() {
+  const target = $("planos");
+  target?.scrollIntoView({ behavior: "smooth" });
+}
+
+onClick($("cta-button"), scrollToPlans);
+onClick($("cta-button-bottom"), scrollToPlans);
+
 
 // =========================
-// Carrossel de Cards (lado a lado + autoplay)
+// Modal de captura
+// =========================
+
+const modal = $("lead-modal");
+const modalClose = $("modal-close");
+const leadForm = $("lead-form");
+const selectedPlanInput = $("selected-plan");
+
+function openModal(planKey) {
+  selectedPlanInput.value = planKey;
+  modal.classList.add("open");
+}
+
+function closeModal() {
+  modal.classList.remove("open");
+}
+
+// Abrir modal pelos planos
+onClick($("buy-basic"), () => openModal("basic"));
+onClick($("buy-intermediate"), () => openModal("intermediate"));
+onClick($("buy-supreme"), () => openModal("supreme"));
+
+// Fechar modal
+onClick(modalClose, closeModal);
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) closeModal();
+});
+
+// =========================
+// Envio do formulário (checkout)
+// =========================
+
+leadForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const overlay = $("loading-overlay");
+  const errorBox = $("lead-error");
+
+  errorBox.textContent = "";
+  overlay.classList.add("active");
+
+  const planKey = selectedPlanInput.value;
+  const url = PLAN_URLS[planKey];
+
+  const name = $("lead-name").value.trim();
+  const email = $("lead-email").value.trim();
+  const phone = $("lead-phone").value.trim();
+
+  if (!email || !email.includes("@") || !email.includes(".")) {
+    overlay.classList.remove("active");
+    errorBox.textContent = "Digite um e-mail válido.";
+    return;
+  }
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone }),
+    });
+
+    if (!res.ok) {
+      overlay.classList.remove("active");
+      errorBox.textContent = "Erro ao iniciar pagamento. Tente novamente.";
+      return;
+    }
+
+    const data = await res.json();
+
+    if (data.init_point) {
+      window.location.href = data.init_point;
+    } else {
+      overlay.classList.remove("active");
+      errorBox.textContent = "Erro inesperado. Tente novamente.";
+    }
+  } catch {
+    overlay.classList.remove("active");
+    errorBox.textContent = "Erro de conexão. Verifique sua internet.";
+  }
+});
+
+
+// =========================
+// Carrossel de Depoimentos
 // =========================
 
 const track = document.querySelector(".carousel-track");
@@ -44,7 +129,8 @@ const nextBtn = document.querySelector(".next");
 let currentIndex = 0;
 
 function updateCarousel() {
-  const cardWidth = slides[0].getBoundingClientRect().width + 24; // card + gap
+  if (!slides.length) return;
+  const cardWidth = slides[0].offsetWidth + 24;
   track.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
 }
 
@@ -58,17 +144,17 @@ function prevSlide() {
   updateCarousel();
 }
 
-nextBtn.addEventListener("click", () => {
+onClick(nextBtn, () => {
   nextSlide();
   resetAutoplay();
 });
 
-prevBtn.addEventListener("click", () => {
+onClick(prevBtn, () => {
   prevSlide();
   resetAutoplay();
 });
 
-// Autoplay a cada 4 segundos
+// Autoplay
 let autoplay = setInterval(nextSlide, 4000);
 
 function resetAutoplay() {
@@ -82,6 +168,7 @@ window.addEventListener("resize", updateCarousel);
 // =========================
 // FAQ (abre/fecha)
 // =========================
+
 const faqItems = document.querySelectorAll(".faq-item");
 
 faqItems.forEach((item) => {
@@ -90,10 +177,8 @@ faqItems.forEach((item) => {
   onClick(question, () => {
     const isOpen = item.classList.contains("open");
 
-    // Fecha todos
     faqItems.forEach((i) => i.classList.remove("open"));
 
-    // Abre apenas o clicado
     if (!isOpen) item.classList.add("open");
   });
 });
